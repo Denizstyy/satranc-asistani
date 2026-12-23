@@ -52,7 +52,7 @@ npm test             # kural motoru perft testi
 npm run package      # dist/satranc-asistani-linux-{x64,arm64}.tar.gz
 ```
 
-`v*` etiketi gönderildiğinde GitHub Actions paketleri oluşturup sürüm (release) olarak yayınlar.
+`main` dalına gönderimde (veya `v*` etiketiyle) GitHub Actions paketleri oluşturup `package.json` sürümüyle release olarak yayınlar.
 
 ## Lisans
 

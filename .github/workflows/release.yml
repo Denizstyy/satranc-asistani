@@ -2,7 +2,16 @@ name: Linux paketlerini yayınla
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
+    paths:
+      - "main.js"
+      - "preload.js"
+      - "icon.png"
+      - "package.json"
+      - "web/**"
+      - "scripts/**"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:
