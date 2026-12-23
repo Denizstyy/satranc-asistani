@@ -1,0 +1,16 @@
+{
+  "name": "satranc-asistani",
+  "productName": "Satranç Asistanı",
+  "version": "1.0.0",
+  "description": "Ekranların üzerinde yüzen Stockfish satranç analiz paneli (en iyi / orta / en kötü hamle okları)",
+  "main": "main.js",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron . --ozone-platform=x11",
+    "package": "bash scripts/package.sh",
+    "test": "node tests/perft.test.js"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

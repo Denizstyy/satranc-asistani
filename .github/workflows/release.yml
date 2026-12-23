@@ -1,0 +1,30 @@
+name: Linux paketlerini yayınla
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Kural motoru testi
+        run: node tests/perft.test.js
+      - name: Paketle (x64 + arm64)
+        run: bash scripts/package.sh x64 arm64
+      - name: Sürümü yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          case "$TAG" in v*) ;; *) TAG="v$(node -p 'require("./package.json").version')" ;; esac
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Satranç Asistanı $TAG" --notes "Kurulum: \`curl -fsSL https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.sh | bash\`"
+          gh release upload "$TAG" dist/*.tar.gz --clobber

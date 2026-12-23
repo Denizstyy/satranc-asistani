@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="description" content="Tarayıcıda çalışan Stockfish ile satranç analizi: en iyi, orta ve en kötü hamle okları.">
+  <title>Satranç Asistanı — Analiz Okları</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♞</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="layout">
+    <!-- Android'deki yüzen panelin karşılığı. "Yüzen pencere" ile ayrı bir pencereye taşınabilir. -->
+    <section id="panel" class="panel" aria-label="Satranç tahtası">
+      <div class="panel-head">
+        <span class="brand">♞ Satranç Asistanı</span>
+        <button id="btnSettings" class="icon" title="Ayarlar" aria-label="Ayarlar">⚙</button>
+        <button id="btnPip" class="icon" title="Yüzen pencere" aria-label="Yüzen pencere">⧉</button>
+      </div>
+
+      <div id="settingsRow" class="row settings" hidden>
+        <button id="btnFlip" class="pill">Çevir</button>
+        <button id="btnNew" class="pill">Yeni</button>
+        <button id="btnAuto" class="pill">Oto ✖</button>
+      </div>
+
+      <div class="board-wrap">
+        <canvas id="board" aria-label="Satranç tahtası, kareye dokunarak hamle yapın"></canvas>
+      </div>
+
+      <div id="promoRow" class="row" hidden></div>
+
+      <div id="evalLine" class="eval">Hamleyi tahtada yapın, sonra Tamam'a basın</div>
+
+      <div class="row bottom">
+        <button id="btnUndo" class="pill narrow" title="Geri al">↶</button>
+        <button id="btnAnalyze" class="pill done">Tamam ✔ <small>(analiz et)</small></button>
+        <button id="btnPlayBest" class="pill narrow" title="En iyi hamleyi oyna">▶</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <div class="status-line">
+          <span id="engineDot" class="dot"></span>
+          <span id="statusText">Motor yükleniyor…</span>
+        </div>
+        <div id="gameStatus" class="game-status">Beyaz oynar</div>
+        <ol class="moves-list" id="resultList">
+          <li class="best"><span class="tag">En iyi</span><span class="mv">—</span><span class="sc"></span></li>
+          <li class="mid"><span class="tag">Orta</span><span class="mv">—</span><span class="sc"></span></li>
+          <li class="worst"><span class="tag">En kötü</span><span class="mv">—</span><span class="sc"></span></li>
+        </ol>
+        <div id="resultMeta" class="meta"></div>
+      </div>
+
+      <div class="card">
+        <label class="label" for="fenInput">FEN</label>
+        <textarea id="fenInput" rows="2" spellcheck="false" autocomplete="off"></textarea>
+        <div id="fenError" class="error" hidden>Geçersiz FEN</div>
+        <div class="row">
+          <button id="btnLoadFen" class="pill">FEN'i Yükle</button>
+          <button id="btnCopyFen" class="pill">Kopyala</button>
+          <button id="btnSample" class="pill">⚡ Hızlı Test</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">Analiz ayarları</div>
+        <div class="row settings-grid">
+          <label>Derinlik
+            <select id="selDepth">
+              <option value="10">10</option>
+              <option value="12" selected>12</option>
+              <option value="14">14</option>
+              <option value="16">16</option>
+              <option value="18">18</option>
+            </select>
+          </label>
+          <label>Süre
+            <select id="selTime">
+              <option value="2000">2 sn</option>
+              <option value="4000" selected>4 sn</option>
+              <option value="8000">8 sn</option>
+            </select>
+          </label>
+          <label class="check"><input id="chkAuto" type="checkbox"> Her hamleden sonra otomatik analiz</label>
+        </div>
+      </div>
+
+      <div class="card note">
+        <b>Yüzen pencere (⧉):</b> Bilgisayarda Chrome veya Edge ile paneli diğer pencerelerin
+        üstünde duran ayrı bir küçük pencereye taşır. Telefonda diğer uygulamaların üstünde
+        çalışması için Android uygulamasını kullanın.
+      </div>
+
+      <footer class="footer">
+        Motor: <a href="https://stockfishchess.org" target="_blank" rel="noopener">Stockfish 19</a>
+        (<a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener">stockfish.js</a>, WASM),
+        tamamen tarayıcınızda çalışır. Lisans: <a href="engine/STOCKFISH-LICENSE.txt">GPLv3</a> ·
+        <a href="https://github.com/official-stockfish/Stockfish" target="_blank" rel="noopener">kaynak kod</a>
+      </footer>
+    </aside>
+  </main>
+
+  <script src="game.js"></script>
+  <script src="engine.js"></script>
+  <script src="desktop.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
