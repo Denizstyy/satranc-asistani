@@ -3,6 +3,8 @@
   "use strict";
 
   const SAMPLE_FEN = "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4";
+  // Klasik fil fedası (Bxh7+!!) — açık mavi oku görmek için örnek pozisyon
+  const BRILLIANT_FEN = "rnbq1rk1/pppn1ppp/4p3/3pP3/3P4/3B1N2/PPP2PPP/RNBQK2R w KQ - 1 7";
   const STORAGE_KEY = "satranc-asistani-v1";
   const COLORS = {
     light: "#EEEED2", dark: "#769656",
@@ -269,10 +271,9 @@
 
     const items = $("resultList").children;
     const slots = r ? [r.best, r.middle, r.worst, r.brilliant] : [null, null, null, null];
-    items[3].hidden = !(r && r.brilliant);
     slots.forEach((c, i) => {
-      items[i].querySelector(".mv").textContent = c ? `${toSan(game, c.uci)}` : "—";
-      items[i].querySelector(".sc").textContent = c ? `${scoreText(c)}  ${c.uci}` : "";
+      items[i].querySelector(".mv").textContent = c ? `${toSan(game, c.uci)}${i === 3 ? "!!" : ""}` : "—";
+      items[i].querySelector(".sc").textContent = c ? `${scoreText(c)}  ${c.uci}` : (r && i === 3 ? "bu pozisyonda yok" : "");
     });
     $("resultMeta").textContent = r ? `Derinlik ${r.best.depth} • ${r.total} aday hamle puanlandı` : "";
   }
@@ -468,6 +469,7 @@
   $("btnPlayBest").addEventListener("click", playBest);
   $("btnLoadFen").addEventListener("click", () => loadFen($("fenInput").value));
   $("btnSample").addEventListener("click", () => { $("fenInput").value = SAMPLE_FEN; loadFen(SAMPLE_FEN); });
+  $("btnBrilliant").addEventListener("click", () => { $("fenInput").value = BRILLIANT_FEN; loadFen(BRILLIANT_FEN); });
   $("btnCopyFen").addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(game.toFen()); setStatus("FEN kopyalandı", "ready"); }
     catch { $("fenInput").select(); }

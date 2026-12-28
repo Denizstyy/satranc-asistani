@@ -1,7 +1,7 @@
 {
   "name": "satranc-asistani",
   "productName": "Satranç Asistanı",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Ekranların üzerinde yüzen Stockfish satranç analiz paneli (en iyi / orta / en kötü hamle okları)",
   "main": "main.js",
   "license": "GPL-3.0-or-later",

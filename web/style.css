@@ -146,7 +146,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .moves-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .moves-list li {
   display: grid;
-  grid-template-columns: 74px 1fr auto;
+  grid-template-columns: 92px 1fr auto;
   align-items: center;
   gap: 8px;
   background: var(--panel-2);
@@ -159,6 +159,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .moves-list .worst { --c: var(--worst); }
 .moves-list .brilliant { --c: var(--brilliant); }
 .moves-list li[hidden] { display: none; }
+.pill.brilliant-btn { background: #0b3d52; color: var(--brilliant); }
+.pill.brilliant-btn:hover { background: #0f5270; }
 .tag { color: var(--c); font-weight: 700; font-size: 13px; }
 .mv { font: 600 16px ui-monospace, Menlo, Consolas, monospace; }
 .sc { font: 14px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
