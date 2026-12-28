@@ -6,6 +6,8 @@ Ekranın üzerinde **yüzen**, her zaman üstte duran küçük bir satranç pane
 - 🟢 **yeşil** — en iyi hamle
 - 🟠 **turuncu** — orta hamle
 - 🔴 **kırmızı** — en kötü hamle
+- 💎 **açık mavi** — brilliant (!!) hamle: en iyiye çok yakın (≤ 0,5 piyon), kaybettirmeyen ve en az
+  bir hafif taş değerinde feda içeren hamle. Pozisyonda böyle bir hamle varsa gösterilir.
 
 Motor tamamen bilgisayarınızda çalışır, internet gerekmez.
 

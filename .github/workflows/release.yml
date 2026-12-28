@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Kural motoru testi
-        run: node tests/perft.test.js
+        run: npm test
       - name: Paketle (x64 + arm64)
         run: bash scripts/package.sh x64 arm64
       - name: Sürümü yayınla

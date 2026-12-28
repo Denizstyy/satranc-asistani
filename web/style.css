@@ -12,6 +12,7 @@
   --best: #00c853;
   --mid: #ff9100;
   --worst: #f44336;
+  --brilliant: #40c4ff;
   --radius: 14px;
 }
 
@@ -121,6 +122,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .eval .b { color: var(--best); }
 .eval .m { color: var(--mid); }
 .eval .w { color: var(--worst); }
+.eval .x { color: var(--brilliant); font-weight: 700; }
 
 /* ---------- Yan sütun ---------- */
 .side { display: flex; flex-direction: column; gap: 12px; }
@@ -155,6 +157,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .moves-list .best { --c: var(--best); }
 .moves-list .mid { --c: var(--mid); }
 .moves-list .worst { --c: var(--worst); }
+.moves-list .brilliant { --c: var(--brilliant); }
+.moves-list li[hidden] { display: none; }
 .tag { color: var(--c); font-weight: 700; font-size: 13px; }
 .mv { font: 600 16px ui-monospace, Menlo, Consolas, monospace; }
 .sc { font: 14px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }

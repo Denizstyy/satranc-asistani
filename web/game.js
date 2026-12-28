@@ -12,6 +12,7 @@
   const ROOK_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const BISHOP_DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
 
+  const PIECE_VALUE = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 0 };
   const isUpper = (c) => c !== EMPTY && c === c.toUpperCase();
   const squareName = (sq) => "abcdefgh"[sq % 8] + (Math.floor(sq / 8) + 1);
 
@@ -357,6 +358,66 @@
 
     get canUndo() { return this.history.length > 0; }
 
+    // ---------------------------------------------------------------- feda (sacrifice) tespiti
+
+    /** sq karesine `byWhite` tarafından saldıran en ucuz taşın değeri (yoksa null; şah = 0). */
+    cheapestAttacker(sq, byWhite) {
+      let best = null;
+      const g = this.copyState();
+      g.whiteToMove = byWhite;
+      g.epSquare = -1;
+      // Karede saldıranın rakibine ait bir taş varmış gibi say (savunmayı da ölçebilmek için).
+      g.board[sq] = byWhite ? "q" : "Q";
+      for (const m of g.pseudoMoves()) {
+        if (m.to !== sq) continue;
+        const v = PIECE_VALUE[g.board[m.from].toUpperCase()];
+        const t = g.copyState();
+        t.applyUnchecked(m);
+        if (t.isInCheck(byWhite)) continue; // yasal olmayan alım sayılmaz
+        if (best === null || v < best) best = v;
+      }
+      return best;
+    }
+
+    /** `white` tarafının alınabilecek (asılı) en değerli taşının kaybı (piyon cinsinden, yaklaşık). */
+    hangingValue(white) {
+      let worst = 0;
+      for (let sq = 0; sq < 64; sq++) {
+        const c = this.board[sq];
+        if (!this.isOwn(c, white) || c.toUpperCase() === "K") continue;
+        const v = PIECE_VALUE[c.toUpperCase()];
+        const att = this.cheapestAttacker(sq, !white);
+        if (att === null) continue;
+        const defended = this.cheapestAttacker(sq, white) !== null;
+        const loss = defended ? Math.max(0, v - att) : v;
+        if (loss > worst) worst = loss;
+      }
+      return worst;
+    }
+
+    /**
+     * Hamle bir taş fedası mı? Kazanılan malzemeye göre net olarak tehlikeye atılan değer
+     * (piyon cinsinden). 0 = feda yok.
+     */
+    sacrificeValue(uci) {
+      const from = parseSquare(uci.slice(0, 2));
+      const to = parseSquare(uci.slice(2, 4));
+      if (from === null || to === null) return 0;
+      const piece = this.board[from];
+      if (piece === EMPTY) return 0;
+      const white = isUpper(piece);
+      let gain = this.board[to] !== EMPTY ? PIECE_VALUE[this.board[to].toUpperCase()] : 0;
+      if (piece.toUpperCase() === "P" && to === this.epSquare && this.board[to] === EMPTY) gain = 1;
+      if (uci[4]) gain += PIECE_VALUE[uci[4].toUpperCase()] - 1;
+      const before = this.hangingValue(white);
+      const after = this.copyState();
+      if (!after.playUci(uci)) return 0;
+      if (after.legalMoves().length === 0) return 0; // mat/pat: feda değil
+      const risk = after.hangingValue(white);
+      if (risk <= before) return 0;
+      return Math.max(0, risk - gain);
+    }
+
     statusText() {
       const side = this.whiteToMove ? "Beyaz" : "Siyah";
       const noMoves = this.legalMoves().length === 0;
@@ -369,7 +430,25 @@
     }
   }
 
-  const api = { ChessGame, START_FEN, normalizeFen, parseSquare, squareName, moveUci };
+  /**
+   * "Brilliant" (!!) hamle: en iyi hamleye çok yakın (≤ 0,5 piyon), kaybettirmeyen ve en az bir
+   * hafif taş değerinde (≥ 2) feda içeren hamle. lines: motorun puanladığı adaylar (iyiden kötüye).
+   */
+  function findBrilliant(game, lines) {
+    if (!lines || !lines.length) return null;
+    const key = (c) => (c.mate !== null && c.mate !== undefined ? (c.mate > 0 ? 100000 - c.mate : -100000 - c.mate) : (c.cp ?? 0));
+    const best = key(lines[0]);
+    for (const c of lines.slice(0, 8)) {
+      const k = key(c);
+      if (best - k > 50) break;      // en iyiden belirgin kötü
+      if (k < -50) break;            // kaybettiren pozisyon
+      if (c.mate !== null && c.mate !== undefined && c.mate < 0) break;
+      if (game.sacrificeValue(c.uci) >= 2) return c;
+    }
+    return null;
+  }
+
+  const api = { ChessGame, findBrilliant, START_FEN, normalizeFen, parseSquare, squareName, moveUci };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else Object.assign(root, api);
 })(typeof window !== "undefined" ? window : globalThis);

@@ -173,6 +173,7 @@
           middle: sorted.length >= 3 ? sorted[Math.floor(sorted.length / 2)] : null,
           worst: sorted.length >= 2 ? sorted[sorted.length - 1] : null,
           total: sorted.length,
+          lines: sorted,
         };
       };
       const p = this.chain.then(run, run);

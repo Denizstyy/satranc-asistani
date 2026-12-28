@@ -6,7 +6,7 @@
   const STORAGE_KEY = "satranc-asistani-v1";
   const COLORS = {
     light: "#EEEED2", dark: "#769656",
-    best: "#00C853", mid: "#FF9100", worst: "#F44336",
+    best: "#00C853", mid: "#FF9100", worst: "#F44336", brilliant: "#40C4FF",
   };
   const GLYPHS = { K: "\u265A", Q: "\u265B", R: "\u265C", B: "\u265D", N: "\u265E", P: "\u265F\uFE0E" };
   const PIECE_FONT = '"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","DejaVu Sans","Arial Unicode MS",serif';
@@ -161,8 +161,10 @@
     // Oklar: kırmızı -> turuncu -> yeşil (en iyi en üstte)
     if (rec && rec.fen === normalizeFen(game.toFen())) {
       if (rec.worst) drawArrow(ctx, rec.worst.uci, COLORS.worst);
-      if (rec.middle) drawArrow(ctx, rec.middle.uci, COLORS.mid);
-      drawArrow(ctx, rec.best.uci, COLORS.best);
+      const bri = rec.brilliant && rec.brilliant.uci;
+      if (rec.middle && rec.middle.uci !== bri) drawArrow(ctx, rec.middle.uci, COLORS.mid);
+      if (rec.best.uci !== bri) drawArrow(ctx, rec.best.uci, COLORS.best);
+      if (bri) drawArrow(ctx, bri, COLORS.brilliant); // açık mavi: brilliant (!!) en üstte
     }
   }
 
@@ -255,16 +257,19 @@
     const r = currentRec();
     const el = $("evalLine");
     if (r) {
-      const parts = [`<span class="b">🟢 ${toSan(game, r.best.uci)} ${scoreText(r.best)}</span>`];
+      const sameAsBest = r.brilliant && r.brilliant.uci === r.best.uci;
+      const parts = sameAsBest ? [] : [`<span class="b">🟢 ${toSan(game, r.best.uci)} ${scoreText(r.best)}</span>`];
       if (r.middle) parts.push(`<span class="m">🟠 ${toSan(game, r.middle.uci)}</span>`);
       if (r.worst) parts.push(`<span class="w">🔴 ${toSan(game, r.worst.uci)}</span>`);
+      if (r.brilliant) parts.unshift(`<span class="x">💎 ${toSan(game, r.brilliant.uci)}!! ${scoreText(r.brilliant)}</span>`);
       el.innerHTML = parts.join("  ");
     } else {
       el.textContent = `${game.statusText()}\n${$("statusText").textContent}`;
     }
 
     const items = $("resultList").children;
-    const slots = r ? [r.best, r.middle, r.worst] : [null, null, null];
+    const slots = r ? [r.best, r.middle, r.worst, r.brilliant] : [null, null, null, null];
+    items[3].hidden = !(r && r.brilliant);
     slots.forEach((c, i) => {
       items[i].querySelector(".mv").textContent = c ? `${toSan(game, c.uci)}` : "—";
       items[i].querySelector(".sc").textContent = c ? `${scoreText(c)}  ${c.uci}` : "";
@@ -301,8 +306,11 @@
         onProgress: (d) => setStatus(`Analiz ediliyor… derinlik ${d}`, "busy"),
       });
       if (!r) return; // daha yeni bir istek geldi
+      r.brilliant = findBrilliant(game, r.lines);
       rec = r;
-      setStatus(`En iyi: ${toSan(game, r.best.uci)} (${scoreText(r.best)})`, "ready");
+      setStatus(r.brilliant
+        ? `💎 Brilliant: ${toSan(game, r.brilliant.uci)}!! (${scoreText(r.brilliant)})`
+        : `En iyi: ${toSan(game, r.best.uci)} (${scoreText(r.best)})`, "ready");
       render();
     } catch (e) {
       setStatus("Motor hatası: " + (e && e.message ? e.message : e), "error");
